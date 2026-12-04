@@ -125,9 +125,91 @@ namespace Deadeye
             string sc = s.def.Cal.soundClass;
             bool sup = s.suppressed, sub = s.subsonic || s.muzzleVelocity < 340f;
             bool brake = s.loadout.muzzle == "brake";
+            // real recordings first; the synthesised shot is only a fallback if a recording is missing
+            var rec = GunshotSamples.For(s.def);
+            int rv = rng.Next(2);
+            string rkey = $"rec_{s.def.id}_{(sup ? "s" : "u")}{(sub ? "b" : "p")}{(brake ? "k" : "")}_{acoustics}_{rv}";
+            if (cache.TryGetValue(rkey, out var hit) && hit) return hit;
+            var src = GunshotSamples.Load(rec.sample, rv);
+            if (src != null) return Get(rkey, () => BuildRecordedShot(src, rec, s.def, sup, sub, brake, acoustics));
+
             int variant = rng.Next(3);
             string key = $"shot_{sc}_{s.def.kind}_{(sup ? "s" : "u")}{(sub ? "b" : "p")}{(brake ? "k" : "")}_{acoustics}_{variant}";
             return Get(key, () => BuildShot(sc, s.def, sup, sub, brake, acoustics, variant));
+        }
+
+        /// <summary>
+        /// A real recorded shot, adapted to the build: pitched for calibre, thickened for very large cartridges,
+        /// muffled by a suppressor (the supersonic crack still gets through), punched up by a brake, and placed in
+        /// the environment with the same reverb and echoes as before.
+        /// </summary>
+        static float[] BuildRecordedShot(float[] src, GunshotSamples.Rec rec, WeaponDef w, bool sup, bool subsonic, bool brake, string ac)
+        {
+            var shot = GunshotSamples.Resample(src, rec.pitch);
+            float tail = ac == "canyon" ? 3.0f : ac == "urban" ? 2.2f : ac == "forest" ? 1.4f : 1.6f;
+            int n = shot.Length + (int)(SR * tail);
+            var blast = new float[n];
+            Array.Copy(shot, blast, shot.Length);
+
+            // extra low-end for magnums and anti-materiel rifles
+            if (rec.thump > 0)
+            {
+                for (int i = 0; i < SR * 0.4f && i < n; i++)
+                {
+                    float t = i / (float)SR;
+                    float f = Mathf.Lerp(90f, 32f, Mathf.Clamp01(t / 0.15f));
+                    blast[i] += Mathf.Sin(2 * Mathf.PI * f * t) * Mathf.Exp(-t / 0.11f) * rec.thump * 0.9f * (1 - Mathf.Exp(-t / 0.0015f));
+                }
+            }
+            if (brake) for (int i = 0; i < shot.Length; i++) blast[i] *= 1.25f;
+
+            if (sup)
+            {
+                // a suppressor strips the high-frequency blast and cuts ~25 dB; what remains is a dull "thup"
+                var a1 = Biquad.LowPass(1600f); var a2 = Biquad.LowPass(1600f);
+                for (int i = 0; i < n; i++) blast[i] = a2.P(a1.P(blast[i])) * 0.45f;
+                for (int i = 0; i < SR * 0.25f; i++)
+                {
+                    float t = i / (float)SR;
+                    blast[i] += Rand() * 0.12f * Mathf.Exp(-t / 0.03f) + Mathf.Sin(2 * Mathf.PI * 1850 * t) * 0.04f * Mathf.Exp(-t / 0.02f);
+                }
+                if (!subsonic)
+                {
+                    // the bullet's own sonic crack isn't suppressed
+                    int w0 = (int)(0.0006f * SR * 1.2f);
+                    for (int i = 0; i < w0 * 2; i++) blast[i + 3] += (i < w0 ? 1f : -1f) * (1f - (i % w0) / (float)w0) * 0.6f;
+                }
+                if (w.action == ActionType.Auto || w.action == ActionType.Semi || w.action == ActionType.Burst)
+                {
+                    AddClick(blast, 0.012f, 3200f, 0.3f);
+                    AddClick(blast, 0.045f, 2400f, 0.25f);
+                }
+            }
+
+            // environment: the recordings are from an open range, so add each map's own reflections on top
+            float[] dry = (float[])blast.Clone();
+            switch (ac)
+            {
+                case "urban":
+                    blast = Reverb(blast, 0.75f, sup ? 0.35f : 0.6f, 0.35f);
+                    AddEcho(blast, dry, 0.11f, 0.25f, 2500); AddEcho(blast, dry, 0.23f, 0.2f, 1800); AddEcho(blast, dry, 0.41f, 0.14f, 1200); AddEcho(blast, dry, 0.67f, 0.08f, 900);
+                    break;
+                case "canyon":
+                    blast = Reverb(blast, 0.55f, sup ? 0.25f : 0.45f, 0.5f);
+                    AddEcho(blast, dry, 0.62f, 0.3f, 900); AddEcho(blast, dry, 1.15f, 0.2f, 600); AddEcho(blast, dry, 1.9f, 0.11f, 450);
+                    break;
+                case "forest":
+                    blast = Reverb(blast, 0.35f, sup ? 0.3f : 0.5f, 0.6f);
+                    AddEcho(blast, dry, 0.28f, 0.1f, 1200);
+                    break;
+                default:
+                    blast = Reverb(blast, 0.2f, sup ? 0.15f : 0.25f, 0.55f);
+                    AddEcho(blast, dry, 0.48f, 0.12f, 800); AddEcho(blast, dry, 0.95f, 0.05f, 500);
+                    break;
+            }
+            // gentle soft clip so stacked layers never crackle
+            for (int i = 0; i < blast.Length; i++) blast[i] = (float)Math.Tanh(blast[i] * 1.3f) / 1.1f;
+            return blast;
         }
 
         static float[] BuildShot(string sc, WeaponDef w, bool sup, bool subsonic, bool brake, string ac, int variant)
