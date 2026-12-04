@@ -94,6 +94,7 @@ namespace Deadeye
             // --- text feeds
             feedT = UIKit.Label(root, "", 24, UIKit.TextC, TextAnchor.UpperCenter, FontStyle.Bold); feedT.rectTransform.Place(new Vector2(0.2f, 0.25f), new Vector2(0.8f, 0.42f), Vector2.zero, Vector2.zero);
             toastT = UIKit.Label(root, "", 22, UIKit.Silver, TextAnchor.MiddleCenter); toastT.rectTransform.Place(new Vector2(0.3f, 0.8f), new Vector2(0.7f, 0.86f), Vector2.zero, Vector2.zero);
+            TargetMarkers.Create(root, run);
             rangeT = UIKit.Label(root, "", 22, UIKit.Gold, TextAnchor.MiddleCenter, FontStyle.Bold); rangeT.rectTransform.Place(new Vector2(0.35f, 0.56f), new Vector2(0.65f, 0.6f), Vector2.zero, Vector2.zero);
         }
 
