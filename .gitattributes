@@ -4,14 +4,20 @@
 *.md text eol=lf
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
-*.unity text eol=lf linguist-generated
-*.asset text eol=lf
-*.prefab text eol=lf
-*.mat text eol=lf
-*.meta text eol=lf
+
+# Unity serialises some assets (terrain data) in binary: never touch line endings there
+*.asset -text merge=unityyamlmerge
+*.unity -text merge=unityyamlmerge linguist-generated
+*.prefab -text merge=unityyamlmerge
+*.mat -text merge=unityyamlmerge
+*.meta -text
+Assets/Deadeye/Generated/Terrain/*.asset binary
+
 *.fbx binary
 *.blend binary
 *.hdr binary
 *.jpg binary
 *.png binary
 *.exr binary
+*.wav binary
+*.ogg binary
