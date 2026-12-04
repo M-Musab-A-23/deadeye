@@ -1,0 +1,26 @@
+Gunshot recordings in this folder come from The Free Firearm Sound Library
+by Ben Jaszczak and team (Kickstarter, 2014), released under CC0 1.0 Universal
+(no rights reserved). Mirror: https://github.com/buddingmonkey/FreeFirearmsSFXLibrary
+
+Each file is one shot cut from the library's "Prepared SFX" near-distance
+(shooter's position) takes, converted to 44.1 kHz mono Ogg Vorbis.
+
+  ar15            AR-15, 5.56x45
+  ak47            AK-47, 7.62x39
+  sks             Norinco SKS, 7.62x39
+  springfield1917 Springfield 1917, .30-06
+  tikka3006       Tikka T3, .30-06
+  mosin           Mosin-Nagant, 7.62x54R
+  arisaka         Arisaka, bolt action
+  marlin336       Marlin 336, .30-30
+  ppq9            Walther PPQ, 9mm
+  colt1911        Colt 1911, .45 ACP
+  bersa380        Bersa, .380 ACP
+  sw642           Smith & Wesson 642, .38 Special
+  rugermk3        Ruger Mark III, .22 LR
+  m45smg          Carl Gustav M45 (Swedish K), 9mm
+  ppsh            PPSh-41, 7.62x25 Tokarev
+  model12         Winchester Model 12, 12 gauge
+  nova12          Benelli Nova, 12 gauge
+  charlesdaly12   Charles Daly pump, 12 gauge
+  mossberg190     Mossberg 190, 12 gauge
