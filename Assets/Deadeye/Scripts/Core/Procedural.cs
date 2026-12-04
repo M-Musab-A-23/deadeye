@@ -7,6 +7,14 @@ namespace Deadeye
     {
         static Texture2D hole, mask, bull, circle, softDot, vignette;
 
+        /// <summary>GLSL-style smoothstep: 0 at e0, 1 at e1 (e0 may be greater than e1).
+        /// Mathf.SmoothStep(from, to, t) is an interpolation, not an edge test, so it must not be used for masks.</summary>
+        public static float Edge(float e0, float e1, float x)
+        {
+            float t = Mathf.Clamp01((x - e0) / (e1 - e0));
+            return t * t * (3f - 2f * t);
+        }
+
         static Texture2D New(int s, bool mip = true)
         {
             var t = new Texture2D(s, s, TextureFormat.RGBA32, mip) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
