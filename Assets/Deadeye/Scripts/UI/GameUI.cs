@@ -361,6 +361,62 @@ namespace Deadeye
         static readonly TargetType[] FrTypes = { TargetType.Paper, TargetType.Steel, TargetType.Silhouette, TargetType.Popper, TargetType.Disc, TargetType.Clay, TargetType.Drone, TargetType.Bird, TargetType.Deer, TargetType.Boar, TargetType.Wolf, TargetType.Rabbit, TargetType.Wanted, TargetType.Vehicle };
         static readonly (string, float, float)[] Winds = { ("Calm", 0, 0.5f), ("Light 1-3 m/s", 1, 3), ("Moderate 3-6 m/s", 3, 6), ("Strong 6-10 m/s", 6, 10), ("Storm 10-15 m/s", 10, 15) };
 
+        static string TargetNoun(TargetType t)
+        {
+            switch (t)
+            {
+                case TargetType.Paper: return "paper targets";
+                case TargetType.Steel: return "steel plates";
+                case TargetType.Silhouette: return "IPSC silhouettes";
+                case TargetType.Popper: return "steel poppers";
+                case TargetType.Disc: return "floating discs";
+                case TargetType.Clay: return "clay pigeons";
+                case TargetType.Drone: return "drones";
+                case TargetType.Bird: return "birds";
+                case TargetType.Deer: return "deer";
+                case TargetType.Boar: return "wild boar";
+                case TargetType.Wolf: return "wolves";
+                case TargetType.Rabbit: return "rabbits";
+                case TargetType.Wanted: return "wanted suspects in red vests";
+                case TargetType.Vehicle: return "moving vehicles";
+                default: return "targets";
+            }
+        }
+
+        /// <summary>Every Free Range session gets a drill to work towards; the session carries on after it.</summary>
+        static (ObjectiveType, int) FreeDrill(TargetType t)
+        {
+            switch (t)
+            {
+                case TargetType.Paper: return (ObjectiveType.Score, 300);
+                case TargetType.Deer: case TargetType.Boar: case TargetType.Wolf: case TargetType.Rabbit: return (ObjectiveType.Hunt, 5);
+                case TargetType.Wanted: return (ObjectiveType.Eliminate, 8);
+                case TargetType.Vehicle: return (ObjectiveType.Hits, 6);
+                case TargetType.Clay: case TargetType.Drone: case TargetType.Bird: return (ObjectiveType.Hits, 10);
+                default: return (ObjectiveType.Hits, 15);
+            }
+        }
+
+        static string FreeBriefing(TargetType t, int count, string band, float maxDist, ObjectiveType obj, int goal)
+        {
+            string what = t == TargetType.Clay ? "Clays are thrown from the trap on your left. Call for them by waiting a moment, then swing through and fire."
+                        : $"{(t == TargetType.Vehicle ? "Two" : count.ToString())} {TargetNoun(t)} are set out {band} straight ahead of you.";
+            string marks = Settings.TargetMarkers
+                ? " Each one is marked on screen with a red diamond and its distance (gold is the nearest). Arrows at the edge of the screen point to targets you can't see."
+                : " Target markers are off (Settings): scan downrange with your optic.";
+            string how;
+            switch (obj)
+            {
+                case ObjectiveType.Score: how = $"Drill: score {goal} points. Rings closer to the centre score more."; break;
+                case ObjectiveType.Hunt: how = $"Drill: {goal} clean kills. Aim for the heart and lungs, just behind the front leg."; break;
+                case ObjectiveType.Eliminate: how = $"Drill: hit {goal} suspects. Civilians walk among them and are never marked: don't shoot them."; break;
+                default: how = t == TargetType.Vehicle ? $"Drill: {goal} hits on the marked panels. Lead the vehicle." : $"Drill: {goal} hits."; break;
+            }
+            string tip = maxDist > 300 ? " Press T for the rangefinder, then dial your zero with Page Up / Page Down or hold over with the reticle."
+                       : maxDist <= 25 ? " Fast and close: put two shots on each target." : "";
+            return $"{what}{marks} {how}{tip} There is no clock. Keep shooting after the drill, and press Esc to end the session.";
+        }
+
         public static void FreeRange()
         {
             var s = I.NewScreen();
@@ -396,11 +452,12 @@ namespace Deadeye
                              t == TargetType.Vehicle ? TargetMotion.Road : t >= TargetType.Deer && t <= TargetType.Civilian ? TargetMotion.Walk : TargetMotion.Static;
                 var spawns = new List<TargetSpawn> { new TargetSpawn { type = t, count = t == TargetType.Vehicle ? 2 : 5, distMin = d.Item2, distMax = d.Item3, motion = motion, arcDeg = 50, speed = 1 } };
                 if (t == TargetType.Wanted) spawns.Add(new TargetSpawn { type = TargetType.Civilian, count = 4, distMin = d.Item2, distMax = d.Item3, motion = TargetMotion.Walk, arcDeg = 50, speed = 1 });
+                var drill = FreeDrill(t);
                 var lvl = new LevelDef
                 {
                     index = -1, name = "Free Range", environment = (EnvironmentId)frEnv, platform = plats[frPlat], time = (TimeOfDay)frTime,
-                    objective = ObjectiveType.Score, goal = 999999, timeLimit = 0, windMin = Winds[frWind].Item2, windMax = Winds[frWind].Item3,
-                    briefing = "Free practice. Press Esc for the menu when you're done.", targets = spawns.ToArray()
+                    objective = drill.Item1, goal = drill.Item2, timeLimit = 0, windMin = Winds[frWind].Item2, windMax = Winds[frWind].Item3,
+                    briefing = FreeBriefing(t, spawns[0].count, d.Item1, d.Item3, drill.Item1, drill.Item2), targets = spawns.ToArray()
                 };
                 Launch(lvl, ww, GameState.LoadoutFor(ww), true);
             }, true, 32);
@@ -460,7 +517,7 @@ namespace Deadeye
             var t = UIKit.Title3D(c, l.name.ToUpper(), 64, TextAnchor.MiddleLeft, 6, 3f); t.Frac(0.05f, 0.76f, 0.95f, 0.88f);
             var meta = UIKit.Label(c, $"{l.environment}  ·  {l.time}  ·  {Nice(l.platform)}  ·  Wind {l.windMin:0}-{l.windMax:0} m/s", 20, UIKit.Muted, TextAnchor.MiddleLeft, FontStyle.Normal, true); meta.rectTransform.Frac(0.05f, 0.71f, 0.95f, 0.76f);
             var bt = UIKit.Label(c, l.briefing, 26, UIKit.TextC, TextAnchor.UpperLeft, FontStyle.Normal, true); bt.rectTransform.Frac(0.05f, 0.53f, 0.95f, 0.69f);
-            Caption(c, free ? "No time limit  ·  press Esc when you are done" : $"Objective: {HUD.ObjText(l)}   ·   Time limit: {l.timeLimit:0} s" + (l.objective == ObjectiveType.Eliminate ? "   ·   3 civilian strikes = fail" : ""), 0.05f, 0.47f, 0.95f, 0.53f, 21, UIKit.Gold);
+            Caption(c, free ? $"Drill: {HUD.ObjText(l)}  ·  no time limit  ·  Esc when you are done" : $"Objective: {HUD.ObjText(l)}   ·   Time limit: {l.timeLimit:0} s" + (l.objective == ObjectiveType.Eliminate ? "   ·   3 civilian strikes = fail" : ""), 0.05f, 0.47f, 0.95f, 0.53f, 21, UIKit.Gold);
             var wl = UIKit.Label(c, weaponLine, 19, UIKit.Silver, TextAnchor.MiddleLeft, FontStyle.Normal, true); wl.rectTransform.Frac(0.05f, 0.42f, 0.95f, 0.47f);
             var keys = UIKit.Card(c, UIKit.Panel2, false, "keys"); R(keys).Frac(0.05f, 0.18f, 0.95f, 0.39f);
             var kt = UIKit.Label(keys.content,
