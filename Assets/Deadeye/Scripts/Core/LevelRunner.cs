@@ -20,7 +20,7 @@ namespace Deadeye
         public LevelDef level; public WeaponDef weapon; public Loadout loadout;
         public PlayerController player; public WeaponController gun;
         public int progress, score, hits, strikes; public float timeLeft, elapsed, longest;
-        public bool live, ended, freeRange;
+        public bool live, ended, freeRange, drillDone;
         int shotsAtStart, landedAtStart;
         Transform spawnT; Vector3 origin; float downYaw;
         readonly List<Target> targets = new List<Target>();
@@ -240,6 +240,12 @@ namespace Deadeye
             }
             if (r.counts) { hits++; longest = Mathf.Max(longest, r.distance); }
             if (countsFor) progress++;
+            if (freeRange && !drillDone && (level.objective == ObjectiveType.Score ? score >= level.goal : progress >= level.goal))
+            {
+                drillDone = true;
+                HUD.Toast("DRILL COMPLETE  ·  keep shooting, or press Esc to end the session", 4f);
+                AudioFX.Play2D(SoundSynth.Mech("ping"), 0.6f);
+            }
             if (Settings.ShowFeedback) HUD.I.HitFeedback(r, r.hit.timeOfFlight);
             // repositioning targets after a hit (steel/paper/silhouettes stay; they are reset over time)
             if ((r.target is PaperTarget || r.target is SteelTarget) && level.objective != ObjectiveType.Score && Random.value < 0.35f)

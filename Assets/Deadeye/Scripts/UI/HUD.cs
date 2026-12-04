@@ -246,6 +246,6 @@ namespace Deadeye
             AudioFX.Play2D(SoundSynth.Mech("dry"), 1f, 0.5f);
         }
 
-        public static void Toast(string s) { if (I) { I.toastT.text = s; I.toastT_ = 1.6f; } }
+        public static void Toast(string s, float seconds = 1.6f) { if (I) { I.toastT.text = s; I.toastT_ = seconds; } }
     }
 }
