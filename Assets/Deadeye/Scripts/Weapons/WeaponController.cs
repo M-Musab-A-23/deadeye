@@ -83,7 +83,7 @@ namespace Deadeye
             }
         }
 
-        void OnDestroy() { if (laserDot) Destroy(laserDot); if (worldRig) Destroy(worldRig.gameObject); if (I == this) I = null; }
+        void OnDestroy() { if (laserDot) Destroy(laserDot); if (worldRig) Destroy(worldRig.gameObject); if (I == this) { I = null; GraphicsQuality.SetScoped(false); ThermalVision.Set(false); } }
         static void SetLayerAll(GameObject g, int l) { g.layer = l; foreach (Transform c in g.transform) SetLayerAll(c.gameObject, l); }
         void Kick(float a) { rig.KickBolt(a); if (worldRig) worldRig.KickBolt(a); }
         void MagAnim(float t) { MagAnim(t); if (worldRig) worldRig.AnimateMag(t); }
@@ -158,6 +158,7 @@ namespace Deadeye
             if (flashLight.intensity > 0) flashLight.intensity = Mathf.MoveTowards(flashLight.intensity, 0, dt * 120f);
             flashQuad.localScale = Vector3.MoveTowards(flashQuad.localScale, Vector3.zero, dt * 4f);
             ThermalVision.Set(stats.thermal && Scoped);
+            GraphicsQuality.SetScoped(Scoped);
         }
 
         float ZeroStep(bool up) => zero < 100 || (zero == 100 && !up) ? 25 : zero < 500 || (zero == 500 && !up) ? 50 : 100;
