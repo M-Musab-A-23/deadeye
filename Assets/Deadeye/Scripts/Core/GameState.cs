@@ -114,6 +114,18 @@ namespace Deadeye
             Application.targetFrameRate = 120;
         }
 
+        static bool scoped;
+        /// <summary>Magnified optics: screen-space AO is meaningless at narrow FOV (it over-darkens everything), so it is
+        /// switched off while looking through a scope and restored to the quality preset afterwards.</summary>
+        public static void SetScoped(bool on)
+        {
+            if (on == scoped) return;
+            scoped = on;
+            var refs = Resources.Load<QualityRefs>("QualityRefs");
+            if (refs != null && refs.ssao != null) refs.ssao.SetActive(!on && Settings.Quality >= 2);
+            var v = Get<Vignette>(); v.active = !on;
+        }
+
         public static void SetupCamera(Camera cam)
         {
             var data = cam.GetUniversalAdditionalCameraData();
