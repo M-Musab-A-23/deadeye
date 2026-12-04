@@ -52,7 +52,7 @@ namespace Deadeye
                 {
                     float dx = (x - s / 2f) / (s / 2f), dy = (y - s / 2f) / (s / 2f);
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
-                    float a = Mathf.SmoothStep(0.94f, 1.0f, r);
+                    float a = Edge(0.94f, 1.0f, r);
                     float edge = Mathf.Exp(-Mathf.Pow((r - 0.97f) * 30f, 2)) * 0.3f; // eyepiece ring
                     px[y * s + x] = new Color(edge * 0.2f, edge * 0.2f, edge * 0.22f, Mathf.Clamp01(a + edge));
                 }
