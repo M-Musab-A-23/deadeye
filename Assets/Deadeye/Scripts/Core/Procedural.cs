@@ -113,7 +113,7 @@ namespace Deadeye
                 {
                     float dx = (x - s / 2f + .5f) / (s / 2f), dy = (y - s / 2f + .5f) / (s / 2f);
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
-                    px[y * s + x] = new Color(1, 1, 1, Mathf.SmoothStep(1f, 0.92f, r));
+                    px[y * s + x] = new Color(1, 1, 1, Edge(1f, 0.92f, r));
                 }
             circle.SetPixels(px); circle.Apply(true);
             return circle;
