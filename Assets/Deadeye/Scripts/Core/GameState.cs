@@ -163,7 +163,7 @@ namespace Deadeye
             if (on)
             {
                 savedExposure = ca.postExposure.value; savedSat = ca.saturation.value; savedContrast = ca.contrast.value;
-                ca.postExposure.Override(-1.6f); ca.saturation.Override(-100f); ca.contrast.Override(45f);
+                ca.postExposure.Override(-0.4f); ca.saturation.Override(-100f); ca.contrast.Override(30f);
             }
             else { ca.postExposure.Override(savedExposure); ca.saturation.Override(savedSat); ca.contrast.Override(savedContrast); }
             Changed?.Invoke(on);
