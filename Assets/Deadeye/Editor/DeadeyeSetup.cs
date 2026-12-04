@@ -34,7 +34,10 @@ namespace Deadeye.EditorTools
         static void SetupURP()
         {
             string rPath = Root + "/Settings/DeadeyeRenderer.asset", aPath = Root + "/Settings/DeadeyeURP.asset";
-            var rd = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rPath);
+            // URP's factory saves the renderer as "<name>_Renderer.asset": look there first so an existing renderer is
+            // reused instead of being re-created (re-creating it leaves the pipeline asset with no default renderer)
+            var rd = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(Root + "/Settings/DeadeyeRenderer_Renderer.asset")
+                  ?? AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rPath);
             if (rd == null)
             {
                 // URP's own factory fills post-process resources; fall back to plain instance if it is internal in this version
@@ -77,6 +80,18 @@ namespace Deadeye.EditorTools
             {
                 asset = UniversalRenderPipelineAsset.Create(rd);
                 AssetDatabase.CreateAsset(asset, aPath);
+            }
+            // always point the pipeline at our renderer, in case an earlier run left the list empty
+            {
+                var lso = new SerializedObject(asset);
+                var list = lso.FindProperty("m_RendererDataList");
+                if (list != null)
+                {
+                    if (list.arraySize == 0) list.arraySize = 1;
+                    list.GetArrayElementAtIndex(0).objectReferenceValue = rd;
+                    var idx = lso.FindProperty("m_DefaultRendererIndex"); if (idx != null) idx.intValue = 0;
+                    lso.ApplyModifiedPropertiesWithoutUndo();
+                }
             }
             asset.supportsHDR = true;
             asset.renderScale = 1f;
