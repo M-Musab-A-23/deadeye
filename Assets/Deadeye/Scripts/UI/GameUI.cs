@@ -495,6 +495,7 @@ namespace Deadeye
             var tiles = new List<Card3D>
             {
                 UIKit.Cycler(grid, "Graphics quality", Settings.QualityNames, Settings.Quality, i => Settings.Quality = i, 34),
+                UIKit.Switch(grid, "Target markers", "Mark targets and their distance in Free Range", Settings.TargetMarkers, b => Settings.TargetMarkers = b),
                 UIKit.Switch(grid, "Unlock everything", "All weapons and levels, for free practice", Settings.UnlockAll, b => Settings.UnlockAll = b),
                 UIKit.Switch(grid, "Third-person camera", "Show your operator (V in game)", Settings.ThirdPerson, b => Settings.ThirdPerson = b),
                 UIKit.Switch(grid, "Toggle aim", "Click once to aim instead of holding", Settings.ToggleAds, b => Settings.ToggleAds = b),
@@ -503,7 +504,7 @@ namespace Deadeye
                 UIKit.Switch(grid, "Hit / miss feedback", "Impact callouts and hit markers", Settings.ShowFeedback, b => Settings.ShowFeedback = b),
                 UIKit.Switch(grid, "Fullscreen", "Exclusive full-screen window", Settings.Fullscreen, b => Settings.Fullscreen = b),
             };
-            for (int k = 0; k < tiles.Count; k++) R(tiles[k]).Frac((k % 2) * 0.5f, 1 - (k / 2 + 1) / 4f, (k % 2 + 1) * 0.5f, 1 - (k / 2) / 4f, 7);
+            for (int k = 0; k < tiles.Count; k++) R(tiles[k]).Frac((k % 2) * 0.5f, 1 - (k / 2 + 1) / 5f, (k % 2 + 1) * 0.5f, 1 - (k / 2) / 5f, 7);
         }
 
         // ============================================================ MISSION BRIEFING (in level)
