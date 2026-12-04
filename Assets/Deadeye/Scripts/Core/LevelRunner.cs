@@ -24,6 +24,7 @@ namespace Deadeye
         int shotsAtStart, landedAtStart;
         Transform spawnT; Vector3 origin; float downYaw;
         readonly List<Target> targets = new List<Target>();
+        public IReadOnlyList<Target> Targets => targets;
         List<Vector3> road;
         public const int TargetLayer = 8, PlayerLayer = 9;
 
@@ -281,7 +282,7 @@ namespace Deadeye
             HUD.I.MissFeedback($"MISS · {vert}{(vert != "" && hor != "" ? ", " : "")}{hor}  ({mils:0.0} mil) @ {dist:0} m", impact);
         }
 
-        static float CentreHeight(Target t)
+        public static float CentreHeight(Target t)
         {
             switch (t.type)
             {
