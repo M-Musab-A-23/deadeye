@@ -70,7 +70,7 @@ namespace Deadeye
                 {
                     float dx = (x - s / 2f) / (s / 2f), dy = (y - s / 2f) / (s / 2f);
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
-                    px[y * s + x] = new Color(0, 0, 0, Mathf.SmoothStep(0.55f, 1.25f, r));
+                    px[y * s + x] = new Color(0, 0, 0, Edge(0.55f, 1.25f, r));
                 }
             vignette.SetPixels(px); vignette.Apply(false);
             return vignette;
