@@ -80,6 +80,7 @@ namespace Deadeye
         public static float Volume { get => PlayerPrefs.GetFloat("vol", 0.9f); set { PlayerPrefs.SetFloat("vol", value); AudioListener.volume = value; } }
         public static int Quality { get => PlayerPrefs.GetInt("q", 1); set { PlayerPrefs.SetInt("q", value); GraphicsQuality.Apply(); } }
         public static bool ShowWind { get => PlayerPrefs.GetInt("wind", 1) == 1; set => PlayerPrefs.SetInt("wind", value ? 1 : 0); }
+        public static bool TargetMarkers { get => PlayerPrefs.GetInt("markers", 1) == 1; set => PlayerPrefs.SetInt("markers", value ? 1 : 0); }
         public static bool ShowFeedback { get => PlayerPrefs.GetInt("fb", 1) == 1; set => PlayerPrefs.SetInt("fb", value ? 1 : 0); }
         public static bool UnlockAll { get => PlayerPrefs.GetInt("unlockall", 0) == 1; set => PlayerPrefs.SetInt("unlockall", value ? 1 : 0); }
         public static bool Fullscreen { get => Screen.fullScreen; set => Screen.fullScreen = value; }
