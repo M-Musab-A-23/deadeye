@@ -32,8 +32,8 @@ namespace Deadeye
                     float dx = (x - s / 2f + 0.5f) / (s / 2f), dy = (y - s / 2f + 0.5f) / (s / 2f);
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
                     float n = Mathf.PerlinNoise(x * 0.3f, y * 0.3f);
-                    float core = Mathf.SmoothStep(0.28f, 0.2f, r);
-                    float ring = Mathf.SmoothStep(0.75f + n * 0.2f, 0.3f, r) * 0.55f;
+                    float core = Edge(0.28f, 0.2f, r);
+                    float ring = Edge(0.75f + n * 0.2f, 0.3f, r) * 0.55f;
                     float a = Mathf.Max(core, ring);
                     px[y * s + x] = new Color(0.03f, 0.025f, 0.02f, a);
                 }
