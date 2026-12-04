@@ -131,7 +131,9 @@ namespace Deadeye
             bool scoped = g.Scoped;
             // objective
             string unit = run.level.objective == ObjectiveType.Score ? $"{run.score} / {run.level.goal} pts" : $"{run.progress} / {run.level.goal}";
-            objective.text = (run.freeRange ? "FREE RANGE" : run.level.name.ToUpper()) + "   <color=#C9CDD2>" + (run.freeRange ? $"{run.hits} hits" : unit) + "</color>";
+            string noun = run.level.objective == ObjectiveType.Hunt ? " clean kills" : run.level.objective == ObjectiveType.Eliminate ? " suspects" : run.level.objective == ObjectiveType.Hits ? " hits" : "";
+            string free = run.drillDone ? $"DRILL COMPLETE  ·  {run.hits} hits" : $"DRILL {unit}{noun}";
+            objective.text = (run.freeRange ? "FREE RANGE" : run.level.name.ToUpper()) + "   <color=#C9CDD2>" + (run.freeRange ? free : unit) + "</color>";
             objective.supportRichText = true;
             timer.text = run.level.timeLimit > 0 ? $"{Mathf.CeilToInt(Mathf.Max(0, run.timeLeft)) / 60}:{Mathf.CeilToInt(Mathf.Max(0, run.timeLeft)) % 60:00}" : $"{(int)run.elapsed / 60}:{(int)run.elapsed % 60:00}";
             timer.color = run.level.timeLimit > 0 && run.timeLeft < 15 ? UIKit.AccentHi : UIKit.TextC;
